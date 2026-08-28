@@ -1,0 +1,60 @@
+from dataclasses import dataclass, field
+from typing import Optional
+
+
+@dataclass
+class Product:
+    """Represents a product in inventory."""
+    name: str
+    price: float
+    quantity: int = 0
+
+    def total_value(self) -> float:
+        """Return total value of this product in stock."""
+        return self.price * self.quantity
+
+    def restock(self, amount: int) -> None:
+        """Add stock. Raises ValueError for invalid amounts."""
+        if amount <= 0:
+            raise ValueError("Restock amount must be positive")
+        self.quantity += amount
+
+    def sell(self, amount: int) -> None:
+        """Remove stock. Raises ValueError if not enough stock."""
+        if amount <= 0:
+            raise ValueError("Sell amount must be positive")
+        if amount > self.quantity:
+            raise ValueError(f"Not enough stock: have {self.quantity}, tried to sell {amount}")
+        self.quantity -= amount
+
+
+@dataclass
+class Inventory:
+    """Manages a collection of products."""
+    products: dict[str, Product] = field(default_factory=dict)
+
+    def add_product(self, product: Product) -> None:
+        self.products[product.name] = product
+
+    def get_product(self, name: str) -> Optional[Product]:
+        return self.products.get(name)
+
+    def total_inventory_value(self) -> float:
+        return sum(p.total_value() for p in self.products.values())
+
+
+def main() -> None:
+    inventory = Inventory()
+    inventory.add_product(Product("Laptop", 55000.0, 10))
+    inventory.add_product(Product("Mouse", 500.0, 50))
+
+    laptop = inventory.get_product("Laptop")
+    if laptop:
+        laptop.sell(3)
+        print(f"Sold 3 laptops. Remaining: {laptop.quantity}")
+
+    print(f"Total inventory value: ₹{inventory.total_inventory_value():,.2f}")
+
+
+if __name__ == "__main__":
+    main()
